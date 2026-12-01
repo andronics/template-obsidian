@@ -31,6 +31,12 @@ Optionally, let the PR come from Scout, the brain's GitHub App (contents, pull-r
 write): set the `SCOUT_APP_CLIENT_ID` variable and the `SCOUT_APP_PRIVATE_KEY` secret. Its push runs CI on the
 PR by itself; without it the workflow pushes with `GITHUB_TOKEN` and dispatches `base-ci.yml` by hand.
 
+## Time limits
+
+`stack-ci.yml`'s job runs on pull requests and stops after 15 minutes; raise it with the repository variable
+`CI_TIMEOUT_MINUTES`, a whole number of minutes, with no change to a template-owned file. Brain pull never
+runs on a pull request and has fixed limits (template-base decision 0009).
+
 ## Where this came from
 
 Built from [metalayerlab/project-template](https://github.com/metalayerlab/project-template) `v0.1.23`'s

@@ -724,3 +724,38 @@ def test_drop_in_runs_vault_then_project_checks(project: Path, tmp_path: Path) -
     (dst / "scripts/check.sh").write_text("#!/bin/sh\necho own check failed\nexit 1\n")
     result = checks(commit(dst))
     assert result.returncode != 0 and "own check failed" in result.stdout
+
+
+# template-base decision 0009, section 4: the limit of a job that runs on pull requests, 15 minutes unless the
+# project raises it with CI_TIMEOUT_MINUTES; a job that never does has a fixed limit.
+LIMIT = "${{ fromJSON(vars.CI_TIMEOUT_MINUTES || '15') }}"
+LIMITS = {"stack-ci.yml": {"obsidian": LIMIT}, "obsidian-brain-pull.yml": {"update": 30, "propose": 10}}
+
+
+def owned_limits(project: Path) -> dict[str, set[str]]:
+    """Every job of this overlay's rendered workflows has its limit in LIMITS, a fixed one under a comment
+    saying why; returns the jobs seen, by file."""
+    seen: dict[str, set[str]] = {}
+    for path in sorted((project / ".github/workflows").glob("*.yml")):
+        text = path.read_text(encoding="utf-8")
+        if "Template-owned: template-obsidian" not in "\n".join(text.splitlines()[:12]):
+            continue
+        for job, spec in yaml.safe_load(text)["jobs"].items():
+            limit = LIMITS[path.name][job]  # a new job needs an entry
+            assert spec.get("timeout-minutes") == limit, (path.name, job)
+            block = re.search(rf"^  {re.escape(job)}:\n(.*?)(?=^  \S|\Z)", text, re.MULTILINE | re.DOTALL)
+            assert block, (path.name, job)
+            comment = "" if limit == LIMIT else r"    #[^\n]*\n"
+            line = rf"^{comment}    timeout-minutes: {re.escape(str(limit))}$"
+            assert re.search(line, block.group(1), re.MULTILINE), (path.name, job)
+            seen.setdefault(path.name, set()).add(job)
+    return seen
+
+
+@pytest.mark.parametrize("brain_pull", [True, False], ids=["brain-pull", "no-brain-pull"])
+def test_every_job_has_a_time_limit(brain_pull: bool, base_src: Path, obsidian_src: Path, tmp_path: Path) -> None:
+    """Every job this overlay renders carries timeout-minutes: the variable form on each that runs on pull
+    requests, a fitted fixed limit with a comment on each that never does."""
+    dst = render(base_src, obsidian_src, tmp_path / "p", brain_pull=brain_pull)
+    want = {name: set(jobs) for name, jobs in LIMITS.items() if brain_pull or name == "stack-ci.yml"}
+    assert owned_limits(dst) == want
