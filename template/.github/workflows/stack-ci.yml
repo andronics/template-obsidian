@@ -1,6 +1,8 @@
 # Template-owned: template-obsidian. The stack slot base-ci.yml's required `ci` job calls.
 # A brain's checks (the vault check, scripts/check.sh) run in base-ci's `checks` job
 # through scripts/checks.d/20-obsidian.sh, so nothing is repeated here.
+# Each job stops after CI_TIMEOUT_MINUTES (a repository variable, whole minutes; 15 when unset):
+# raise it for a slow project rather than editing this file (template-base decision 0009).
 name: Stack
 
 on:
@@ -13,6 +15,7 @@ jobs:
   obsidian:
     name: Obsidian
     runs-on: ubuntu-latest
+    timeout-minutes: ${{ fromJSON(vars.CI_TIMEOUT_MINUTES || '15') }}
     steps:
       - name: Nothing beyond scripts/checks.d
         run: echo "The vault check runs in base-ci's checks job (scripts/checks.d/20-obsidian.sh)"

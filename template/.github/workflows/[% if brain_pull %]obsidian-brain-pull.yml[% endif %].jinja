@@ -42,6 +42,8 @@ jobs:
   update:
     name: Update notes
     runs-on: ubuntu-latest
+    # Scheduled or by hand, never on a pull request: a fixed limit (template-base decision 0009).
+    # Claude Code reads the changes and edits notes, minutes; 30 leaves generous room.
     timeout-minutes: 30
     permissions:
       contents: read
@@ -223,6 +225,8 @@ jobs:
     needs: update
     if: needs.update.outputs.propose == 'true'
     runs-on: ubuntu-latest
+    # Never runs on a pull request: a fixed limit (template-base decision 0009). Checks the patch
+    # and opens the PR, under a minute; 10 leaves generous room.
     timeout-minutes: 10
     permissions:
       contents: write
