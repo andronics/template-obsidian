@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.6.0](https://github.com/andronics/template-obsidian/compare/v1.5.2...v1.6.0) (2026-12-01)
+
+
+### ✨ Features
+
+* bound CI jobs ([#37](https://github.com/andronics/template-obsidian/issues/37)) ([764a65a](https://github.com/andronics/template-obsidian/commit/764a65a74991aef7cdc56fb68ba31b5e4f467a3b))
+
 ## [1.5.2](https://github.com/andronics/template-obsidian/compare/v1.5.1...v1.5.2) (2026-11-04)
 
 
