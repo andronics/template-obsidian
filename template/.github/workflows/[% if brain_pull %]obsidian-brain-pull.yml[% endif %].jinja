@@ -70,7 +70,7 @@ jobs:
         if: steps.secret.outputs.ok == 'true'
         with:
           fetch-depth: 0
-      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         if: steps.secret.outputs.ok == 'true'
 
       # The cheap gate: no Claude Code run unless a part followed changed.
@@ -125,7 +125,7 @@ jobs:
       # Read-only: what the sources say is data, and the propose job checks the patch.
       - name: Claude Code updates the notes
         if: steps.gate.outputs.changed != ''
-        uses: anthropics/claude-code-action@d535f5172dec02b204866b393d6b20b9b2aaf98d # v1.0.266
+        uses: anthropics/claude-code-action@d305b0f28abc435c6c13fb5a49abec683fbfc74f # v1.0.296
         env:
           GH_TOKEN: ${{ github.token }}
         with:
@@ -237,7 +237,7 @@ jobs:
       # Scout, the brain's App (template-obsidian decision 0001): its push triggers CI.
       - id: scout
         if: vars.SCOUT_APP_CLIENT_ID != ''
-        uses: actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510 # v3.3.0
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
         with:
           client-id: ${{ vars.SCOUT_APP_CLIENT_ID }}
           private-key: ${{ secrets.SCOUT_APP_PRIVATE_KEY }}
@@ -256,7 +256,7 @@ jobs:
         with:
           name: brain-pull
           path: ${{ runner.temp }}/brain-pull-out
-      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
 
       # The prompt asked; this enforces: existing notes in the vault, nothing else.
       - name: The patch only edits notes
